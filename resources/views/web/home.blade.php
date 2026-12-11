@@ -389,7 +389,7 @@
                                    aria-label="Ver {{ $moto->descrip }}">
                                     <img src="{{ $moto->imagen_thumb_grupo_url }}"
                                          alt="{{ $moto->descrip }}"
-                                         loading="lazy">
+                                         loading="lazy" style="max-width: 100%;">
                                 </a>
                                 <div class="p-3 d-flex flex-column flex-grow-1">
                                     <small class="text-secondary text-uppercase"

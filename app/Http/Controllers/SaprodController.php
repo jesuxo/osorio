@@ -909,6 +909,9 @@ class SaprodController extends Controller
 
     public function newexistencias(Request $request)
     {
+        $arraysucursales = auth()->user()->getSucursalesIdsComercialActual();
+        $arraysucursales = implode(",",$arraysucursales);
+
         $comercialid  = session('comercialid') ;
         if(!$comercialid) {
             session(['comercialid' => 1]);
@@ -916,78 +919,24 @@ class SaprodController extends Controller
         }
 
         $fksucursal    = (isset($request->fksucursal ))? $request->fksucursal : '';
+        $allsucursales = Sasucursal::where('fk_comercial', $comercialid)->orderBy('descrip','asc')
+            ->whereRaw("id in ($arraysucursales)")
+            ->get();
+        $instancias    = Sainsta::selectRaw("Descrip as label, descrip, id, nivel, codinst , codalte, insPadre")
+            ->where('comercial', $comercialid)
+            ->orderBy('codalte','asc')
+            ->get();
 
-        $arraysucursales = auth()->user()->getSucursalesIdsComercialActual();
-        $arraysucursales = implode(",",$arraysucursales);
-        $sucursales = Sasucursal::whereRaw("id  in ($arraysucursales)")->orderBy('descrip', 'asc')->get();
-        $allsucursales = $sucursales;
+        $sucursales = Sasucursal::where("fk_comercial", $comercialid)
+            ->whereRaw("id in ($arraysucursales)")
+            ->orderBy('descrip');
 
-        $instancias = Sainsta::selectRaw("  Descrip as label, descrip, id, nivel, codinst , codalte")
-                        ->whereRaw("nivel=1 AND insPadre=0 AND tipoins=0")
-                        ->where('comercial',$comercialid)
-                        ->orderBy('descrip','asc')
-                        ->get();
+        if($fksucursal)
+            $sucursales = $sucursales->where('id',$fksucursal);
 
-        $sucursalarr = $sucursales->pluck('id');
-        $sucursalIds = implode(",", $sucursalarr->toArray());
+        $sucursales = $sucursales->get();
 
-        $consulta = " SELECT a.descrip as producto, a.codprod, b.codinst, b.codalte,
-                        b.nivel, b.insPadre, b.descrip as instancia, d.descrip as sucursal, d.id as sucursalid,
-                              (c.existen * a.preciod) as costo,  (c.existen) as cantidad
-                      FROM   saprod a, sainsta b, newsaexis c, sasucursal d
-                      WHERE
-                              a.comercial    = $comercialid
-                          AND a.codprod      = c.codprod
-                          AND a.codinst      = b.codinst
-                          AND c.fk_sucursal  = d.id
-                          AND c.fk_sucursal IN ($sucursalIds)
-                          and c.existen     <> 0
-
-                       ";
-
-        $query = DB::select($consulta);
-
-        $arraysucursal = array();
-        $arrayinstanci = array();
-        $arrayproducto = array();
-
-        foreach ($query as $item) {
-            if(!isset($arrayproducto[$item->codprod])){
-                $arrayproducto[$item->codprod] = $item->producto;
-            }
-
-            if(!isset($arraysucursal[$item->sucursalid])){
-                $arraysucursal[$item->sucursalid] = [];
-            }
-
-            $arraysucursal[$item->sucursalid]['descrip'] = $item->sucursal;
-            if(!isset($arraysucursal[$item->sucursalid]['costo']   )) $arraysucursal[$item->sucursalid]['costo']    = 0;
-            if(!isset($arraysucursal[$item->sucursalid]['cantidad'])) $arraysucursal[$item->sucursalid]['cantidad'] = 0;
-            $arraysucursal[$item->sucursalid]['costo']    += $item->costo;
-            $arraysucursal[$item->sucursalid]['cantidad'] += $item->cantidad;
-
-            foreach ($instancias as  $instancia) {
-                $len = strlen($instancia->codalte);
-                if(substr($item->codalte,0, $len) == $instancia->codalte){
-
-                    if(!isset($arrayinstanci[$instancia->codinst]))             $arrayinstanci[$instancia->codinst] = [];
-
-                    $arrayinstanci[$instancia->codinst]['descrip'] = $instancia->descrip;
-                    $arrayinstanci[$instancia->codinst]['codalte'] = $instancia->codalte;
-
-                    if(!isset($arrayinstanci[$instancia->codinst]['costo']   )) $arrayinstanci[$instancia->codinst]['costo']    = 0;
-                    if(!isset($arrayinstanci[$instancia->codinst]['cantidad'])) $arrayinstanci[$instancia->codinst]['cantidad'] = 0;
-                    $arrayinstanci[$instancia->codinst]['costo']    += $item->costo;
-                    $arrayinstanci[$instancia->codinst]['cantidad'] += $item->cantidad;
-                }
-            }
-
-
-        }
-
-        return view('newexistenciasInstancias',
-            compact( 'arraysucursal',
-                'sucursales', 'fksucursal','comercialid', 'instancias', 'allsucursales', 'arrayinstanci', 'arrayproducto') );
+        return view('newexistenciasInstancias', compact( 'fksucursal', 'arraysucursales', 'allsucursales', 'sucursales', 'instancias', 'comercialid')  );
     }
 
     public function newexistenciasphp(Request $request)

@@ -26,13 +26,18 @@
                             $codalte = $instanciaselected->codalte;
                             $len = strlen($codalte);
 
-                            $sqlcostoinv = "
+                            $datacodalte = "AND b.codalte like '$codalte%'";
+                            if($justcodinst == 1)
+                                $datacodalte = "AND b.codalte  = '$codalte'";
+
+
+                              $sqlcostoinv = "
                                 SELECT
                                     SUM(c.Existen) AS existen,
                                     SUM(a.preciod * c.Existen) AS preciod
                                 FROM saprod a
-                                INNER JOIN sainsta b ON a.CodInst = b.CodInst AND b.tipoins = 0 AND b.comercial = $comercial AND b.codalte like '$codalte%'
-                                INNER JOIN saexis c ON a.codprod = c.codprod AND c.fk_sucursal = $fk_sucursal
+                                INNER JOIN sainsta b ON a.CodInst = b.CodInst AND b.tipoins = 0 AND b.comercial = $comercial $datacodalte
+                                INNER JOIN newsaexis c ON a.codprod = c.codprod AND c.fk_sucursal = $fk_sucursal
                                 WHERE a.comercial = $comercial
                                 GROUP BY c.fk_sucursal
                             ";
@@ -69,7 +74,7 @@
             <span class="badge bg-secondary">Detalle de inventario</span>
         </div>
         <div class="card-body p-0">
-            <div class="table-responsive">
+            <div class="table-responsive" style="min-height: 400px;">
                 <table class="table table-sm table-hover table-striped align-middle mb-0" id="tablaProductosInstancia">
                     <thead class="table-light">
                     <tr>
@@ -90,11 +95,16 @@
 
                             // Cuando hay una sucursal seleccionada, consulta directa a la BD
                             $codalte = $instanciaselected->codalte;
+
+                            $datacodalte = "AND b.codalte like '$codalte%'";
+                            if($justcodinst == 1)
+                                $datacodalte = "AND b.codalte  = '$codalte'";
+
                             $sqlcostoinv = "
                                 SELECT a.id, a.codprod, a.descrip, a.preciod, SUM(c.Existen) AS existen
                                 FROM saprod a
-                                INNER JOIN sainsta b ON a.CodInst = b.CodInst AND b.tipoins = 0 AND b.comercial = $comercial AND b.codalte like '$codalte%'
-                                INNER JOIN saexis c ON a.codprod = c.codprod AND c.existen > 0 $datasucu
+                                INNER JOIN sainsta b ON a.CodInst = b.CodInst AND b.tipoins = 0 AND b.comercial = $comercial  $datacodalte
+                                INNER JOIN newsaexis c ON a.codprod = c.codprod AND c.existen > 0 $datasucu
                                 WHERE a.comercial = $comercial
                                 GROUP BY a.id, a.codprod, a.descrip, a.preciod
                                 ORDER BY a.descrip
@@ -104,11 +114,11 @@
                             // Convertir objetos stdClass a array para unificar el formato
                             foreach($productosDB as $prod) {
                                 $productosAgrupados->push([
-                                    'id' => $prod->id,
-                                    'codprod' => $prod->codprod,
-                                    'descrip' => $prod->descrip,
+                                    'id'         => $prod->id,
+                                    'codprod'    => $prod->codprod,
+                                    'descrip'    => $prod->descrip,
                                     'preciod' => $prod->preciod,
-                                    'existen' => $prod->existen
+                                    'existen'    => $prod->existen
                                 ]);
                             }
 
@@ -128,14 +138,34 @@
                                 ${{ number_format($producto['preciod'] * $producto['existen'], 2, ',', '.') }}
                             </td>
                             <td class="text-center">
-                                <button type="button"
-                                        class="btn btn-sm btn-outline-info btn-ver-detalle"
-                                        data-codprod="{{ $producto['codprod'] }}"
-                                        data-producto="{{ $producto['descrip'] }}"
-                                        data-bs-toggle="tooltip"
-                                        title="Ver detalle de existencias por sucursal">
-                                    <i class="bi bi-eye"></i> Detalle
-                                </button>
+
+                                <div class="dropdown">
+                                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button"
+                                            data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="bi bi-gear"></i> Acciones
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end">
+                                        <li>
+                                            <button type="button"
+                                                    class="dropdown-item btn-ver-detalle"
+                                                    data-codprod="{{ $producto['codprod'] }}"
+                                                    data-producto="{{ $producto['descrip'] }}"
+                                                    data-bs-toggle="tooltip"
+                                                    title="Ver detalle de existencias por sucursal">
+                                                <i class="bi bi-eye me-2"></i> Ver Depositos
+                                            </button>
+                                        </li>
+                                        <li>
+                                            <a href="{{ url('/productos/' . $producto['id'] . '/edit') }}"
+                                               class="dropdown-item"
+                                               target="_blank"
+                                               data-bs-toggle="tooltip"
+                                               title="Editar producto">
+                                                <i class="bi bi-pencil-square me-2"></i> Editar producto
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
                             </td>
                         </tr>
                     @empty

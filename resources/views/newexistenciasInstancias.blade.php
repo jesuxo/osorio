@@ -172,6 +172,9 @@
         .dropdown-item i {
             width: 20px;
         }
+        footer{
+            display: none;
+        }
     </style>
 @endsection
 

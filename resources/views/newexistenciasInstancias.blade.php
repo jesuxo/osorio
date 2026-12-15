@@ -186,7 +186,7 @@
                 </div>
                 <div class="card-body">
 
-                    <form method="post" name="form1" id="form1" action="/existencias">
+                    <form method="post" name="form1" id="form1" action="/newexistencias">
                         @csrf @method('POST')
                         <div class="row mb-4">
                             <div class="col-md-4">

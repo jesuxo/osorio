@@ -233,49 +233,128 @@
         }
 
         function descargarExcelAmbos() {
+            const tablaOriginal = document.getElementById('tablaAnual');
+            const anio = '{{ $anio }}';
+            const modoActivo = tablaOriginal.classList.contains('view-monto') ? 'monto' : 'cant';
 
-            const btn = document.getElementById('btnExcel');
-            if (btn.disabled) return;
-            btn.disabled = true;
+            const wb = XLSX.utils.book_new();
 
-            try {
-                const tablaOriginal = document.getElementById('tablaAnual');
-                const anio = '{{ $anio }}';
-                const modoActivo = tablaOriginal.classList.contains('view-monto') ? 'monto' : 'cant';
+            // Solo exportamos la hoja del modo activo
+            const modo = modoActivo;
+            const esMonto = modo === 'monto';
 
-                // El modo activo va primero
-                const ordenModos = modoActivo === 'cant' ? ['cant', 'monto'] : ['monto', 'cant'];
+            // ---- 1. Construir la matriz de datos (AOA) ----
+            const aoa = [];
 
-                const wb = XLSX.utils.book_new();
+            // Título
+            aoa.push([`Reporte de Ventas Anual ${anio} - ${esMonto ? 'Montos USD' : 'Cantidades'}`]);
+            aoa.push([]); // fila vacía
 
-                ordenModos.forEach(modo => {
-                    const clon = tablaOriginal.cloneNode(true);
-                    clon.classList.remove('view-cant', 'view-monto');
-                    clon.classList.add('view-' + modo);
+            // Encabezados
+            const meses = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+            aoa.push(['Instancia', ...meses, 'Total']);
 
-                    clon.querySelectorAll('tr').forEach(tr => {
-                        const celdas = tr.querySelectorAll('th, td');
-                        if (celdas.length > 0) {
-                            const ultima = celdas[celdas.length - 1];
-                            if (ultima.querySelector('button') || ultima.textContent.trim() === 'Acción') {
-                                ultima.remove();
-                            }
-                        }
-                    });
+            // Filas del cuerpo
+            const filasBody = tablaOriginal.querySelectorAll('tbody tr');
+            filasBody.forEach(tr => {
+                const celdas = tr.querySelectorAll('td');
+                if (celdas.length < 14) return; // fila de "sin ventas"
 
-                    const claseOculta = modo === 'cant' ? '.col-monto' : '.col-cant';
-                    clon.querySelectorAll(claseOculta).forEach(el => el.remove());
+                const fila = [];
+                // Instancia (primera celda)
+                fila.push(celdas[0].textContent.trim());
 
-                    const ws = XLSX.utils.table_to_sheet(clon);
-                    const hojaNombre = modo === 'cant' ? 'Cantidades' : 'Montos USD';
-                    XLSX.utils.book_append_sheet(wb, ws, hojaNombre);
-                });
+                // Meses (celdas 1..12)
+                for (let i = 1; i <= 12; i++) {
+                    const td = celdas[i];
+                    const span = td.querySelector(esMonto ? '.col-monto' : '.col-cant');
+                    fila.push(parsearValor(span ? span.textContent.trim() : td.textContent.trim(), esMonto));
+                }
 
-                const fecha = new Date().toISOString().slice(0, 10);
-                XLSX.writeFile(wb, `Reporte_Ventas_Anual_${anio}_${modoActivo === 'cant' ? 'Cantidades' : 'Montos'}_${fecha}.xlsx`);
-            } finally {
-                btn.disabled = false;
+                // Total (celda 13)
+                const tdTotal = celdas[13];
+                const spanTotal = tdTotal.querySelector(esMonto ? '.col-monto' : '.col-cant');
+                fila.push(parsearValor(spanTotal ? spanTotal.textContent.trim() : tdTotal.textContent.trim(), esMonto));
+
+                aoa.push(fila);
+            });
+
+            // Fila de totales (tfoot)
+            const filaFoot = tablaOriginal.querySelector('tfoot tr');
+            if (filaFoot) {
+                const celdas = filaFoot.querySelectorAll('td');
+                const fila = [];
+                fila.push(celdas[0].textContent.trim());
+                for (let i = 1; i <= 12; i++) {
+                    const td = celdas[i];
+                    const span = td.querySelector(esMonto ? '.col-monto' : '.col-cant');
+                    fila.push(parsearValor(span ? span.textContent.trim() : td.textContent.trim(), esMonto));
+                }
+                const tdGran = celdas[13];
+                const spanGran = tdGran.querySelector(esMonto ? '.col-monto' : '.col-cant');
+                fila.push(parsearValor(spanGran ? spanGran.textContent.trim() : tdGran.textContent.trim(), esMonto));
+                aoa.push(fila);
             }
+
+            // ---- 2. Crear la hoja ----
+            const ws = XLSX.utils.aoa_to_sheet(aoa);
+
+            // ---- 3. Aplicar formato numérico a las celdas de datos ----
+            // Las filas de datos empiezan en la fila 4 (índice 3) porque hay título + vacía + encabezado
+            const primeraFilaDatos = 3;
+            const ultimaFila = aoa.length - 1;
+
+            for (let r = primeraFilaDatos; r <= ultimaFila; r++) {
+                for (let c = 1; c <= 13; c++) { // columnas 1..13 (meses + total)
+                    const addr = XLSX.utils.encode_cell({ r, c });
+                    if (!ws[addr]) continue;
+                    if (ws[addr].t === 'n') {
+                        ws[addr].z = esMonto ? '#,##0.00' : '#,##0';
+                    }
+                }
+            }
+
+            // ---- 4. Anchos de columna ----
+            ws['!cols'] = [
+                { wch: 28 },                       // Instancia
+                ...Array(12).fill({ wch: 16 }),    // 12 meses
+                { wch: 18 }                        // Total
+            ];
+
+            // ---- 5. Nombre de hoja y archivo ----
+            const hojaNombre = esMonto ? 'Montos USD' : 'Cantidades';
+            XLSX.utils.book_append_sheet(wb, ws, hojaNombre);
+
+            const fecha = new Date().toISOString().slice(0, 10);
+            XLSX.writeFile(wb, `Reporte_Ventas_Anual_${anio}_${esMonto ? 'Montos' : 'Cantidades'}_${fecha}.xlsx`);
+        }
+
+        /**
+         * Convierte un texto formateado en número real.
+         * - Montos: "$1.880.215,96" -> 1880215.96
+         * - Cantidades: "1.234" -> 1234
+         * - "-" -> 0
+         */
+        function parsearValor(texto, esMonto) {
+            if (!texto) return 0;
+            let t = texto.trim();
+            if (t === '-' || t === '') return 0;
+
+            // Quitar símbolo $ y espacios
+            t = t.replace(/\$/g, '').replace(/\s/g, '');
+
+            if (esMonto) {
+                // Formato español: "." miles, "," decimal
+                // Ej: 1.880.215,96 -> 1880215.96
+                t = t.replace(/\./g, '').replace(',', '.');
+            } else {
+                // Cantidades: "." miles, sin decimales
+                // Ej: 1.234 -> 1234
+                t = t.replace(/\./g, '');
+            }
+
+            const n = parseFloat(t);
+            return isNaN(n) ? 0 : n;
         }
 
         // Función para cambiar la vista

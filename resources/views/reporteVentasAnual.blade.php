@@ -33,7 +33,7 @@
                         </div>
 
                         <!-- Botón Descargar Excel -->
-                        <button type="button" class="btn btn-sm btn-light fw-semibold" onclick="descargarExcelAmbos()">
+                        <button type="button" id="btnExcel" class="btn btn-sm btn-light fw-semibold" onclick="descargarExcelAmbos()">
                             <i class="bi bi-file-earmark-excel me-1"></i> Excel
                         </button>
 
@@ -233,38 +233,51 @@
         }
 
         function descargarExcelAmbos() {
-            const tablaOriginal = document.getElementById('tablaAnual');
-            const anio = '{{ $anio }}';
-            const wb = XLSX.utils.book_new();
 
-            ['cant', 'monto'].forEach(modo => {
-                const clon = tablaOriginal.cloneNode(true);
-                clon.classList.remove('view-cant', 'view-monto');
-                clon.classList.add('view-' + modo);
+            const btn = document.getElementById('btnExcel');
+            if (btn.disabled) return;
+            btn.disabled = true;
 
-                // Quitar columna de acción
-                clon.querySelectorAll('tr').forEach(tr => {
-                    const celdas = tr.querySelectorAll('th, td');
-                    if (celdas.length > 0) {
-                        const ultima = celdas[celdas.length - 1];
-                        if (ultima.querySelector('button') || ultima.textContent.trim() === 'Acción') {
-                            ultima.remove();
+            try {
+                const tablaOriginal = document.getElementById('tablaAnual');
+                const anio = '{{ $anio }}';
+                const modoActivo = tablaOriginal.classList.contains('view-monto') ? 'monto' : 'cant';
+
+                // El modo activo va primero
+                const ordenModos = modoActivo === 'cant' ? ['cant', 'monto'] : ['monto', 'cant'];
+
+                const wb = XLSX.utils.book_new();
+
+                ordenModos.forEach(modo => {
+                    const clon = tablaOriginal.cloneNode(true);
+                    clon.classList.remove('view-cant', 'view-monto');
+                    clon.classList.add('view-' + modo);
+
+                    clon.querySelectorAll('tr').forEach(tr => {
+                        const celdas = tr.querySelectorAll('th, td');
+                        if (celdas.length > 0) {
+                            const ultima = celdas[celdas.length - 1];
+                            if (ultima.querySelector('button') || ultima.textContent.trim() === 'Acción') {
+                                ultima.remove();
+                            }
                         }
-                    }
+                    });
+
+                    const claseOculta = modo === 'cant' ? '.col-monto' : '.col-cant';
+                    clon.querySelectorAll(claseOculta).forEach(el => el.remove());
+
+                    const ws = XLSX.utils.table_to_sheet(clon);
+                    const hojaNombre = modo === 'cant' ? 'Cantidades' : 'Montos USD';
+                    XLSX.utils.book_append_sheet(wb, ws, hojaNombre);
                 });
 
-                // Ocultar la columna que no corresponde
-                const claseOculta = modo === 'cant' ? '.col-monto' : '.col-cant';
-                clon.querySelectorAll(claseOculta).forEach(el => el.remove());
-
-                const ws = XLSX.utils.table_to_sheet(clon);
-                const hojaNombre = modo === 'cant' ? 'Cantidades' : 'Montos USD';
-                XLSX.utils.book_append_sheet(wb, ws, hojaNombre);
-            });
-
-            const fecha = new Date().toISOString().slice(0, 10);
-            XLSX.writeFile(wb, `Reporte_Ventas_Anual_${anio}_${fecha}.xlsx`);
+                const fecha = new Date().toISOString().slice(0, 10);
+                XLSX.writeFile(wb, `Reporte_Ventas_Anual_${anio}_${modoActivo === 'cant' ? 'Cantidades' : 'Montos'}_${fecha}.xlsx`);
+            } finally {
+                btn.disabled = false;
+            }
         }
+
         // Función para cambiar la vista
         function cambiarVista(tipo) {
             const tabla = document.getElementById('tablaAnual');

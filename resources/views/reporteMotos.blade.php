@@ -586,7 +586,6 @@
                                 </h4>
                                 <div class="d-flex align-content-between">
                                 <button type="button" class="btn btn-sm btn-outline-primary me-2"
-                                        style="color: white !important;"
                                         onclick="    capture('#tablatopclientes')">
                                     <i class="bi bi-camera"></i> Capturar
                                 </button>

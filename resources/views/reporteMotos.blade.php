@@ -584,9 +584,16 @@
                                         <i class="bi bi-calendar-range"></i> {{ str_replace('to', ' al ', $fechasreport) }}
                                     </small>
                                 </h4>
+                                <div class="d-flex align-content-between">
+                                <button type="button" class="btn btn-sm btn-outline-primary me-2"
+                                        style="color: white !important;"
+                                        onclick="    capture('#tablatopclientes')">
+                                    <i class="bi bi-camera"></i> Capturar
+                                </button>
                                 <button type="button" class="btn btn-sm btn-outline-primary me-2" onclick="exportarExcel('tablatopclientes')">
                                     <i class="bi bi-file-excel"></i> Exportar
-                                </button>
+                                </button
+                                </div>
                             </div>
                         </div>
                         <div class="card-body" style="padding: 10px 0;">

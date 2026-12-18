@@ -601,7 +601,7 @@
                                     <thead>
                                     <tr>
                                         <th style="width: 50px;" class="text-center">#</th>
-                                        <th>Cliente</th>
+                                        <th>Top 10 Clientes Motos {{ str_replace('to', ' al ', $fechasreport) }}</th>
                                         <th style="width: 100px;" class="text-center">Código</th>
                                         <th style="width: 100px;" class="text-center">Unidades</th>
                                         <th style="width: 140px;" class="text-end">Monto USD</th>

@@ -426,7 +426,7 @@ class HomeController extends Controller
             ->whereBetween('FechaE', ["{$fec1_db} 00:00:00.00", "{$fec2_db} 23:59:59.00"])
             ->whereHas('sucursal.comercial', fn($q) => $q->where('fk_comercial', $comercialid))
             ->whereHas('producto.instancia', fn($q) => $q->where('codalte', 'LIKE', "{$codalte}%"))
-            ->selectRaw("CodItem, sum(costod * Signo) as costod, sum(Cantidad * Signo) as salidas, fk_sucursal, NumeroD, TipoFac")
+            ->selectRaw("CodItem, sum(Cantidad * costod * Signo) as costod, sum(Cantidad * Signo) as salidas, fk_sucursal, NumeroD, TipoFac")
             ->groupBy(['CodItem', 'fk_sucursal', 'NumeroD', 'TipoFac'])
             ->orderByDesc('salidas')
             ->with([

@@ -60,7 +60,7 @@
     </div>
 
     <div class="card-sucursal-foot">
-        <a href="https://wa.me/584120675809?text={{ urlencode('Hola, quiero información sobre la tienda ' . $suc['nombre'] . ' en ' . $suc['ciudad'] . '.') }}"
+        <a href="https://wa.me/584149842878?text={{ urlencode('Hola, quiero información sobre la tienda ' . $suc['nombre'] . ' en ' . $suc['ciudad'] . '.') }}"
            target="_blank" rel="noopener"
            class="btn btn-cf btn-sm w-100">
             <i class="bi bi-whatsapp me-1"></i> Contactar

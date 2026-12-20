@@ -215,7 +215,7 @@
                             <i class="bi bi-cart-plus me-1"></i> Añadir al carrito
                         </button>
                         <a id="btn-whatsapp"
-                           href="https://wa.me/584120675809?text={{ urlencode($textoWhatsapp) }}"
+                           href="https://wa.me/584149842878?text={{ urlencode($textoWhatsapp) }}"
                            target="_blank"
                            rel="noopener"
                            class="btn btn-success btn-lg"
@@ -417,7 +417,7 @@
                     const texto = encodeURIComponent(
                         `Hola, me interesa la ${nombre}${color ? ' ' + color : ''}.\n${window.location.href}`
                     );
-                    btnWhatsapp.href = 'https://wa.me/584120675809?text=' + texto;
+                    btnWhatsapp.href = 'https://wa.me/584149842878?text=' + texto;
                 }
 
                 // URL sin recargar

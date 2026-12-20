@@ -36,7 +36,7 @@
                        aria-label="Instagram CFMOTO">
                         <i class="bi bi-camera"></i>
                     </a>
-                    <a href="https://wa.me/584120675809"
+                    <a href="https://wa.me/584149842878"
                        target="_blank" rel="noopener"
                        class="footer-social-link footer-social-wsp"
                        aria-label="WhatsApp">
@@ -97,7 +97,7 @@
                 <ul class="footer-lista footer-contacto">
                     <li>
                         <i class="bi bi-whatsapp"></i>
-                        <a href="https://wa.me/584120675809" target="_blank" rel="noopener">
+                        <a href="https://wa.me/584149842878" target="_blank" rel="noopener">
                             +58 412-0675809
                         </a>
                     </li>
@@ -124,7 +124,7 @@
                 </ul>
 
                 {{-- Botón destacado --}}
-                <a href="https://wa.me/584120675809?text={{ urlencode('Hola, quiero información sobre las motos de Osorio Group.') }}"
+                <a href="https://wa.me/584149842878?text={{ urlencode('Hola, quiero información sobre las motos de Osorio Group.') }}"
                    target="_blank" rel="noopener"
                    class="btn btn-cf btn-sm w-100 mt-3">
                     <i class="bi bi-whatsapp me-1"></i> Hablar con un asesor

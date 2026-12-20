@@ -164,7 +164,7 @@
                         o coordinamos el envío a tu estado.
                     </p>
                     <div class="d-flex gap-2 justify-content-center flex-wrap">
-                        <a href="https://wa.me/584120675809?text={{ urlencode('Hola, quiero saber cuál sucursal de Osorio Group me queda más cerca.') }}"
+                        <a href="https://wa.me/584149842878?text={{ urlencode('Hola, quiero saber cuál sucursal de Osorio Group me queda más cerca.') }}"
                            target="_blank" rel="noopener"
                            class="btn btn-cf btn-lg px-4">
                             <i class="bi bi-whatsapp me-1"></i> WhatsApp

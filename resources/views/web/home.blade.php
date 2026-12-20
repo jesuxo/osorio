@@ -199,7 +199,7 @@
                     <h2>casa en Táchira. </h2>
 
                     <p>Visita nuestra tienda en la Av. Libertador y conoce la línea CFMOTO con un asesor.</p>
-                    <a href="https://wa.me/584120675809?text={{ urlencode('Hola, vengo de la web de Osorio Group y quisiera información sobre la línea CFMOTO.') }}"
+                    <a href="https://wa.me/584149842878?text={{ urlencode('Hola, vengo de la web de Osorio Group y quisiera información sobre la línea CFMOTO.') }}"
                        target="_blank"
                        rel="noopener noreferrer"
                        class="btn-banner"

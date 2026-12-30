@@ -591,7 +591,7 @@
                                 </button>
                                 <button type="button" class="btn btn-sm btn-outline-primary me-2" onclick="exportarExcel('tablatopclientes')">
                                     <i class="bi bi-file-excel"></i> Exportar
-                                </button
+                                </button>
                                 </div>
                             </div>
                         </div>
